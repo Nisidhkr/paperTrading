@@ -2,8 +2,21 @@
 
 AlgoTrader is an experimental trading project that uses the [Lightweight Charts](https://tradingview.github.io/lightweight-charts/) library to visualize historical market data.
 
+## Local Node Architecture
+
+This repository now runs as a local-development workspace with:
+
+- `backend/`: unified Node.js trading backend built with Express and `ws`
+- `frontend/`: existing Vue 3 + Vite client, adapted to the unified backend
+
+The backend consolidates the former broker, indicator, ingestion, data-access, and gateway responsibilities into one local server with:
+
+- REST APIs for accounts, orders, positions, trades, markets, candles, indicators, and backtests
+- WebSocket streaming at `ws://localhost:5000/stream`
+- synthetic market data generation for live candle and indicator updates
+- persistent local JSON-backed storage under `backend/data/`
+
 ## Architecture
-The project is structured into multiple services, each responsible for a specific aspect of the trading system:
 ![Architecture](algotrader-architecture.jpg)
 
 ## Development Disclaimer
@@ -23,7 +36,9 @@ If AlgoTrader has helped you with your algorithmic trading journey, you can supp
 *Using this link costs you nothing extra but helps fund the development of new features and improvements.*
 
 ## Prerequisites
-- [Docker](https://docs.docker.com/get-started/get-docker/) installed on your machine.
+
+- Node.js 20+
+- npm 10+
 
 ## Getting Started
 
@@ -32,116 +47,62 @@ If AlgoTrader has helped you with your algorithmic trading journey, you can supp
    git clone https://github.com/s-stolz/algotrader.git
    cd algotrader
    ```
-2. Create local secrets from the example:
+2. Create a local environment file:
    ```sh
-   cp config/.env.secrets.example config/.env.secrets.local
+   cp .env.example .env
    ```
-3. Generate the root `.env` from the tracked topology + local secrets:
+3. Install dependencies:
    ```sh
-   python scripts/generate_env.py
+   npm install
    ```
-4. Edit `config/topology.yaml` for shared non-secret settings (ports, hosts, tuning), and edit `config/.env.secrets.local` for credentials/secrets.
-5. Run the project and explore.
-
-## Running with Docker Compose
-
-Default workflow (auto-regenerates `.env` before Compose):
+4. Run the backend and frontend together:
    ```sh
-   make up
+   npm run dev
    ```
+5. Open the app at `http://localhost:5173`.
 
-Direct Docker Compose usage:
-   ```sh
-   python scripts/generate_env.py --force
-   docker compose up --build
-   ```
-This will build and start all necessary services as defined in the `docker-compose.yml` file.
-
-## Central Configuration Model
-
-- Tracked shared topology: `config/topology.yaml`
-- Gitignored secrets: `config/.env.secrets.local`
-- Generated runtime env files: `config/.env.shared`, `config/.env.secrets.db`, `config/.env.secrets.runtime`, `config/.env.secrets.broker`
-- Generator script: `scripts/generate_env.py`
-
-### Validation and overwrite
+## Useful Commands
 
 ```sh
-python scripts/generate_env.py --validate
-python scripts/generate_env.py --force
+npm run dev
+npm run dev:backend
+npm run dev:frontend
+npm run build
 ```
 
-### Make targets
+## Backend Highlights
 
-```sh
-make config
-make validate-config
-make up
-make build
-make down
-make restart
-make logs
-make ps
+- `GET /accounts`
+- `POST /orders`
+- `GET /positions`
+- `POST /trade`
+- `GET /api/data-accessor/markets`
+- `GET /api/data-accessor/candles/:symbol?timeframe=M1`
+- `GET /api/indicator-api/indicators`
+- `POST /api/indicator-api/indicators/:indicatorId`
+- `POST /api/backtest/run`
+
+## WebSocket
+
+The live stream endpoint is:
+
+```txt
+ws://localhost:5000/stream
 ```
 
-## Local Python Environments
+Message types supported:
 
-Use a root virtual environment for shared library/test tooling and per-service virtual environments for service runtime dependencies.
-
-### Shared constraints + service requirements
-
-- Shared versions live in `constraints-shared.txt`.
-- Each service keeps its own `requirements.txt`.
-- If a service must diverge, add `<service>/constraints.override.txt` with a short rationale comment.
-
-### Bootstrap all service venvs
-
-```sh
-make venvs
-```
-
-Equivalent direct command:
-
-```sh
-./scripts/setup_venvs.sh all
-```
-
-This now creates:
-- root environment: `.venv` using `requirements.root.txt`
-- service environments: `<service>/.venv` using each service `requirements.txt`
-
-### Bootstrap only root venv
-
-```sh
-make venv-root
-```
-
-### Setup one service
-
-```sh
-make venv SERVICE=broker-service
-```
-
-### Recreate all service venvs
-
-```sh
-make venvs-recreate
-```
-
-### Validate existing environments
-
-```sh
-make venvs-check
-```
-
-## VS Code Multi-Venv Workflow
-
-1. Open `algotrader.code-workspace` in VS Code (not only the repo root folder).
-2. The workspace uses `python.defaultInterpreterPath = ${workspaceFolder}/.venv/bin/python`, so each service folder resolves to its own `.venv`.
-3. If a service interpreter is not picked up immediately, run `Python: Select Interpreter` once while a file from that service is active.
+- `subscribeCandles`
+- `unsubscribeCandles`
+- `subscribeIndicator`
+- `unsubscribeIndicator`
+- `candleUpdate`
+- `indicatorUpdate`
+- `tradeUpdate`
 
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 This project makes use of third-party software so please check the [ATTRIBUTIONS.md](ATTRIBUTIONS.md) file for more information.
+# paperTrading
