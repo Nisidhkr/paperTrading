@@ -106,3 +106,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 This project makes use of third-party software so please check the [ATTRIBUTIONS.md](ATTRIBUTIONS.md) file for more information.
 # paperTrading
+# paperTrading
