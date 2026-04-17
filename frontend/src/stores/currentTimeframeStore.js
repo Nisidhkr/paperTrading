@@ -1,11 +1,10 @@
-import { getStoredState, setStoredState, STORAGE_KEYS } from '@/utils/localStorage';
+import { setStoredState, STORAGE_KEYS } from '@/utils/localStorage';
 import { normalizeTimeframeCode } from '@/utils/timeframes';
 import { defineStore } from 'pinia';
 
 export const useCurrentTimeframeStore = defineStore('currentTimeframe', {
   state: () => {
-    const stored = getStoredState(STORAGE_KEYS.CURRENT_TIMEFRAME);
-    const value = normalizeTimeframeCode(stored?.value ?? 'M1');
+    const value = normalizeTimeframeCode('M15');
 
     return {
       label: value,

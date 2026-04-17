@@ -28,6 +28,16 @@ class WebSocketService {
 
         this.ws.onmessage = (event) => {
             const message = JSON.parse(event.data);
+            if (message?.type === "CANDLE_UPDATE" && message.candle) {
+                const candle = {
+                    ...message.candle,
+                    symbol: message.symbol || message.candle.symbol,
+                    timeframe: message.timeframe || message.candle.timeframe,
+                };
+                emitter.emit("candleUpdate", candle);
+                return;
+            }
+
             if (message && message.type) {
                 emitter.emit(message.type, message);
             }

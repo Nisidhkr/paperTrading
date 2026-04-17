@@ -50,6 +50,7 @@ export const useCandlesticksStore = defineStore('candlesticks', {
 
     updateCandle(candleData) {
       if (!candleData?.timestamp_ms) return;
+      console.log(candleData.timestamp_ms);
 
       const newCandle = {
         timestamp_ms: candleData.timestamp_ms,
@@ -66,7 +67,7 @@ export const useCandlesticksStore = defineStore('candlesticks', {
         return;
       }
 
-      if (last.time === newCandle.time) {
+      if (last.timestamp_ms === newCandle.timestamp_ms) {
         const isNoOp = (
           last.open === newCandle.open &&
           last.high === newCandle.high &&
@@ -79,7 +80,7 @@ export const useCandlesticksStore = defineStore('candlesticks', {
         return;
       }
 
-      if (last.time < newCandle.time) {
+      if (last.timestamp_ms < newCandle.timestamp_ms) {
         this.data.push(newCandle);
       }
     },
